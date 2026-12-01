@@ -58,4 +58,20 @@ function intervalFromSubscriptionName(name) {
   return /\(yearly\)$/.test(String(name || '')) ? 'yearly' : 'monthly';
 }
 
-module.exports = { PLANS, INTERVALS, subscriptionName, planFromSubscriptionName, intervalFromSubscriptionName };
+// What a store's Shopify subscription really means for money (owner page):
+// test = development-store/test charge, never billed; trial = real plan still in its free days;
+// paid = real plan being billed; free = no subscription.
+function billingKind(sub, now = Date.now()) {
+  if (!sub) return { kind: 'free', plan: 'free', interval: null, trialEnds: null, monthly: 0 };
+  const plan = planFromSubscriptionName(sub.name);
+  const interval = intervalFromSubscriptionName(sub.name);
+  const p = PLANS[plan] || PLANS.free;
+  const monthly = interval === 'yearly' ? (p.yearlyPrice || 0) / 12 : p.price || 0;
+  const start = sub.createdAt ? new Date(sub.createdAt).getTime() : NaN;
+  const trialEnds = sub.trialDays > 0 && Number.isFinite(start) ? new Date(start + sub.trialDays * 86400000) : null;
+  if (sub.test) return { kind: 'test', plan, interval, trialEnds, monthly: 0 };
+  if (trialEnds && trialEnds.getTime() > now) return { kind: 'trial', plan, interval, trialEnds, monthly };
+  return { kind: 'paid', plan, interval, trialEnds, monthly };
+}
+
+module.exports = { PLANS, INTERVALS, subscriptionName, planFromSubscriptionName, intervalFromSubscriptionName, billingKind };

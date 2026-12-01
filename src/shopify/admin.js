@@ -191,7 +191,7 @@ function makeAdmin({ config, tokens, fetchImpl = fetch }) {
   async function activePlan(shop, opts) {
     const data = await graphql(
       shop,
-      `{ currentAppInstallation { activeSubscriptions { id name status test trialDays currentPeriodEnd } } }`,
+      `{ currentAppInstallation { activeSubscriptions { id name status test trialDays createdAt currentPeriodEnd } } }`,
       {},
       opts
     );

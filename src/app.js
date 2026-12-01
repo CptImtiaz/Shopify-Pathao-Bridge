@@ -94,7 +94,7 @@ function createApp({ config, pool, fetchImpl: rawFetch = fetch, log = console, d
   app.use(compression());
 
   app.get('/health', (req, res) => res.json({ ok: true }));
-  app.use('/admin', makeOwnerRouter({ config, db }));
+  app.use('/admin', makeOwnerRouter({ config, db, admin, log }));
 
   // Webhooks need the raw body for HMAC, so mount before any JSON parser.
   app.use(makeWebhookRouter({ config, db, admin, shipping, fulfillment, steadfast, notifier: config.smsFeature ? notifier : null, log, defer }));
