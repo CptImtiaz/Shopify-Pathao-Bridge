@@ -1,6 +1,7 @@
 // Thin GraphQL Admin API client plus the queries/mutations the app uses.
 
 const { PLANS, INTERVALS, subscriptionName, planFromSubscriptionName } = require('../plans');
+const { appAdminUrl } = require('./appUrl');
 
 function makeAdmin({ config, tokens, fetchImpl = fetch }) {
   async function graphql(shop, query, variables = {}, opts = {}) {
@@ -201,8 +202,8 @@ function makeAdmin({ config, tokens, fetchImpl = fetch }) {
   async function createSubscription(shop, planKey, opts, interval = 'monthly') {
     const plan = PLANS[planKey];
     if (!plan || plan.price <= 0) throw new Error("That plan isn't available. Reload the page and pick again.");
-    const storeHandle = shop.replace('.myshopify.com', '');
-    const returnUrl = `https://admin.shopify.com/store/${storeHandle}/apps/${config.appHandle}`;
+    // Where Shopify sends the merchant after Approve/Decline: back into the app.
+    const returnUrl = appAdminUrl(config, shop);
     const data = await graphql(
       shop,
       `mutation Sub($name: String!, $returnUrl: URL!, $trialDays: Int, $test: Boolean, $lineItems: [AppSubscriptionLineItemInput!]!) {

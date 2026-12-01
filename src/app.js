@@ -8,6 +8,7 @@ const express = require('express');
 const compression = require('compression');
 const { makeRedactor, secretsOf, redactingLog } = require('./redact');
 const helmet = require('helmet');
+const { appAdminUrl } = require('./shopify/appUrl');
 const { publicError } = require('./errors');
 
 // Content-Security-Policy: scripts only from this app and Shopify (App Bridge); product images from
@@ -126,7 +127,7 @@ function createApp({ config, pool, fetchImpl: rawFetch = fetch, log = console, d
   app.get('/auth/callback', (req, res) => {
     const shop = String(req.query.shop || '');
     if (!isValidShop(shop)) return res.status(400).send('Missing shop');
-    res.redirect(`https://admin.shopify.com/store/${shop.replace('.myshopify.com', '')}/apps/${config.appHandle}`);
+    res.redirect(appAdminUrl(config, shop));
   });
 
   // Embedded app shell. Shopify loads this inside the admin iframe.
@@ -152,7 +153,7 @@ function createApp({ config, pool, fetchImpl: rawFetch = fetch, log = console, d
 
     // Opened outside the admin (e.g. straight from the install link): bounce into the admin.
     if (isValidShop(shop) && req.query.embedded !== '1' && !req.query.host) {
-      return res.redirect(`https://admin.shopify.com/store/${shop.replace('.myshopify.com', '')}/apps/${config.appHandle}`);
+      return res.redirect(appAdminUrl(config, shop));
     }
     res.type('html').send(shell);
   });

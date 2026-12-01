@@ -30,8 +30,9 @@ function load() {
     shopifyApiVersion: process.env.SHOPIFY_API_VERSION || '2026-10',
     // Public HTTPS URL of this server, e.g. https://shipbridge.up.railway.app
     appUrl: required('APP_URL').replace(/\/$/, ''),
-    // The app handle from your App Store listing URL (apps.shopify.com/<handle>)
-    appHandle: process.env.SHOPIFY_APP_HANDLE || 'pathao-shipbridge',
+    // Old setting, no longer used for links: admin links use the Client ID (SHOPIFY_API_KEY),
+    // which can't go out of date the way the app handle did (Shopify review, 2026-12-01).
+    appHandle: process.env.SHOPIFY_APP_HANDLE || '',
 
     databaseUrl: required('DATABASE_URL'),
     encryptionKey,

@@ -196,7 +196,7 @@ test('billing: subscribe returns Shopify confirmation URL in test mode; cancel d
   assert.equal(vars.test, true);
   assert.equal(vars.trialDays, 7);
   assert.equal(vars.lineItems[0].plan.appRecurringPricingDetails.price.amount, 9.99);
-  assert.equal(vars.returnUrl, 'https://admin.shopify.com/store/demo-store/apps/pathao-shipbridge');
+  assert.equal(vars.returnUrl, 'https://admin.shopify.com/store/demo-store/apps/test_api_key');
 
   a.fake.state.activeSubscriptions = [{ id: 'gid://shopify/AppSubscription/1', name: 'ShipBridge Pro', status: 'ACTIVE' }];
   await a.api('/bootstrap');
@@ -271,7 +271,7 @@ test('embedded shell: CSP frame-ancestors, API key injected, bounce when opened 
   assert.match(html, /content="test_api_key"/);
   res = await fetch(`${a.base}/?shop=${SHOP}`, { redirect: 'manual' });
   assert.equal(res.status, 302);
-  assert.equal(res.headers.get('location'), 'https://admin.shopify.com/store/demo-store/apps/pathao-shipbridge');
+  assert.equal(res.headers.get('location'), 'https://admin.shopify.com/store/demo-store/apps/test_api_key');
   assert.equal((await fetch(`${a.base}/privacy`)).status, 200);
 });
 
